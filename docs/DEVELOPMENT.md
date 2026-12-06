@@ -82,7 +82,7 @@ Use these names in issues, commits and docs. The rows R1-R8 go from top to botto
 ## Edit groups
 
 - Edit ids: 101 accent color, 102 time size, 103 week number, 104 moon phase, 111-120 the ten fields, 121 sleep ring, 122 stress ring.
-- The option type ids (1001xx, 1002xx, 1003xx) are stored on the watch. Do not change them: a change resets the settings of the users.
+- The option type ids (100001 to 100342, in `*_TYPES` and `FIELDS` of `index.js`) are stored on the watch. Do not change them: a change resets the settings of the users.
 - Each group has the images `edit/<pre>_frame_on.png` (selected), `edit/<pre>_frame_off.png`, and one preview `edit/<pre>_<option key>.png` for each option. `build_assets.py` makes them.
 - The face creates every group on every build. A group that is created only for some choices does not show in edit mode (simulator).
 - "None" (type 100299): the field draws nothing. In edit mode its frame still marks it.
