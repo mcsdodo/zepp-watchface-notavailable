@@ -1,0 +1,22 @@
+{
+ "bluetooth": "F00AF",
+ "cloud": "F015F",
+ "minus": "F0374",
+ "weather-cloudy": "F0590",
+ "weather-dust": "F1B5A",
+ "weather-fog": "F0591",
+ "weather-hail": "F0592",
+ "weather-hazy": "F0F30",
+ "weather-lightning": "F0593",
+ "weather-lightning-rainy": "F067E",
+ "weather-night": "F0594",
+ "weather-night-partly-cloudy": "F0F31",
+ "weather-partly-rainy": "F0F33",
+ "weather-partly-snowy": "F0F34",
+ "weather-pouring": "F0596",
+ "weather-rainy": "F0597",
+ "weather-snowy": "F0598",
+ "weather-snowy-heavy": "F0F36",
+ "weather-snowy-rainy": "F067F",
+ "weather-sunny": "F0599"
+}

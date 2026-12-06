@@ -1,0 +1,61 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1237002,
+    "appName": "Watchface NotAvailable",
+    "appType": "watchface",
+    "version": {
+      "code": 2,
+      "name": "0.2.0"
+    },
+    "icon": "icon.png",
+    "vender": "mcsdodo",
+    "cover": [
+      "cover.png"
+    ],
+    "description": "Watch face with editable accent color, time size and data fields."
+  },
+  "runtime": {
+    "apiVersion": {
+      "compatible": "2.1.0",
+      "target": "2.1.0",
+      "minVersion": "2.1.0"
+    }
+  },
+  "permissions": [
+    "data:user.hd.step",
+    "data:user.hd.calorie",
+    "data:user.hd.distance",
+    "data:user.hd.heart_rate",
+    "data:user.hd.pai",
+    "data:user.hd.stress",
+    "data:user.hd.sleep",
+    "device:os.barometer"
+  ],
+  "targets": {
+    "common": {
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1,
+          "photoscreen": 0
+        }
+      },
+      "platforms": [
+        {
+          "st": "r"
+        }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Watchface NotAvailable"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false
+}

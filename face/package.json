@@ -1,0 +1,12 @@
+{
+  "name": "watchface-notavailable",
+  "private": true,
+  "scripts": {
+    "build": "zeus build",
+    "bridge": "zeus bridge",
+    "status": "zeus status"
+  },
+  "devDependencies": {
+    "@zeppos/zeus-cli": "1.10.3"
+  }
+}
