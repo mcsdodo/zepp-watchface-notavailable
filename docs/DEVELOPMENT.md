@@ -44,6 +44,17 @@ Run all commands from the repository root. The tools find `face/` next to `tools
 | Make the README images | `python3 -I tools/readme_images.py` |
 | Make the MDI subset font again | `python3 -I tools/make_mdi_subset.py MDI_DIR APACHE_TXT` (read its docstring) |
 
+What each tool needs (Python 3, from the imports of the scripts):
+
+| Tool | Needs |
+|---|---|
+| `build_assets.py`, `render_preview.py`, `readme_images.py` | Pillow |
+| `layout_check.py` | Pillow, numpy |
+| `doc_page.py` | Pillow, Node.js. It draws the labels of its images with DejaVu Sans when the system has it, else with the default font of Pillow. |
+| `make_mdi_subset.py` | fontTools |
+
+To install the Python packages: `python3 -m pip install Pillow numpy fonttools`.
+
 - After a change to `layout.js`, run `build_assets.py` once: the cover image is a render of the face.
 - After a change to the images or icons, run `build_assets.py` and commit `face/assets/` with the change.
 - The build is reproducible: a build of a clean checkout gives the same `face/assets/` as the commit. Check it with `git status --porcelain face` after the build.

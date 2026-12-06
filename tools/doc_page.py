@@ -48,6 +48,32 @@ HEX = {c: '#%06x' % L['ACCENT_HEX'][c] for c in COLORS}
 
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+_FONTS = {}
+
+
+def font(bold, size):
+    """DejaVu Sans (bold or not) for the labels of the page images.
+
+    The Linux path first, then the file name (Pillow also looks in the font folders of the system),
+    then the default font of Pillow, so the page builds on a machine with no DejaVu. Only the
+    labels on the page images change then, not the face."""
+    key = (bold, size)
+    if key not in _FONTS:
+        path = FONT_B if bold else FONT
+        f = None
+        for name in (path, os.path.basename(path)):
+            try:
+                f = ImageFont.truetype(name, size)
+                break
+            except OSError:
+                pass
+        if f is None:
+            try:
+                f = ImageFont.load_default(size=size)  # Pillow 10.1 or later
+            except TypeError:
+                f = ImageFont.load_default()
+        _FONTS[key] = f
+    return _FONTS[key]
 MARK = (0, 200, 255)
 SET = (255, 210, 60)
 
@@ -175,7 +201,7 @@ def numbered(face):
     im = Image.new('RGBA', (W, H), (11, 12, 14, 255))
     im.alpha_composite(face.resize((fw, fw), Image.LANCZOS), (mx, my))
     d = ImageDraw.Draw(im)
-    f_num, f_txt = ImageFont.truetype(FONT_B, 14), ImageFont.truetype(FONT, 15)
+    f_num, f_txt = font(True, 14), font(False, 15)
     pts = anchors()
     for side in 'LR':
         items = sorted([e for e in ELEMENTS if e['side'] == side], key=lambda e: pts[e['n']][1])
@@ -215,7 +241,7 @@ def edit_boxes(face, lay=None):
     im = Image.new('RGBA', (fw + 40, fw + 40), (11, 12, 14, 255))
     im.alpha_composite(base.resize((fw, fw), Image.LANCZOS), (20, 20))
     d = ImageDraw.Draw(im)
-    f = ImageFont.truetype(FONT_B, 13)
+    f = font(True, 13)
 
     def rect(box, label, rgb):
         x, y, w, h = box
@@ -298,7 +324,7 @@ def tap_image(face, lay=None):
     fill = Image.new('RGBA', im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     df = ImageDraw.Draw(fill)
-    f = ImageFont.truetype(FONT_B, 15)
+    f = font(True, 15)
     for i, z in enumerate(zones):
         x0, y0 = 20 + (z['x'] + O) * k, 20 + (z['y'] + O) * k
         x1, y1 = x0 + z['w'] * k, y0 + z['h'] * k
@@ -449,7 +475,7 @@ def names_image(face):
     lines = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     dl = ImageDraw.Draw(lines)
     d = ImageDraw.Draw(im)
-    f_b, f_t = ImageFont.truetype(FONT_B, 14), ImageFont.truetype(FONT, 15)
+    f_b, f_t = font(True, 14), font(False, 15)
 
     def sp(p):
         return mx + (p[0] + O) * k, my + (p[1] + O) * k
