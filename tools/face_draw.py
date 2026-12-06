@@ -1,5 +1,5 @@
-"""Drawing rules of the A2 face, shared by tools/build_assets.py (the face images),
-tools/render_preview.py and tools/mockups/a2_evolve.py (the mockup).
+"""Drawing rules of the A2 face, shared by tools/build_assets.py (the face images)
+and tools/render_preview.py.
 
 All geometry comes from face/watchface/layout.js (read_layout). 466 px design
 space, center 233; angles: 0 = 12 o'clock, clockwise.

@@ -93,7 +93,7 @@ Use these names in issues, commits and docs. The rows R1-R8 go from top to botto
 - Side arcs: one image for each 5 % step (`arcs/<arc>_<color>_<k>.png`), all the size of the arc box. The dim track is in the background.
 - The face moves `IMG` widgets only. The field values are `TEXT_IMG` widgets centered on a fixed point; the icon moves with the value width. The day number is two digit images, so that the centered date line can move. `prop.X` and `prop.Y` on `TEXT_IMG` and `IMG_LEVEL` are not proven.
 - Status glyphs: the alarm glyph is drawn dim, and an `IMG_STATUS` of type `CLOCK` draws the accent glyph over it. The phone glyph is drawn in the accent color, and an `IMG_STATUS` of type `DISCONNECT` draws the red glyph with a slash over it. The cut-outs of the glyphs are opaque black, so the status image hides the glyph under it.
-- `render_preview.py` draws the face with the rules of `index.js`. Keep the two in sync. JavaScript rounds .5 up and Python rounds to even, so a position can differ by 1 px.
+- `render_preview.py` draws the face with the rules of `index.js`. Keep the two in sync. Use `jround()` in Python where `index.js` uses `Math.round` (JavaScript rounds .5 up, the Python `round()` rounds to even).
 
 ## Simulator
 
