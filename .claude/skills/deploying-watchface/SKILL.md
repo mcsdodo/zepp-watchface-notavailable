@@ -64,7 +64,7 @@ The bridge shows the log of the face only for a face that it installed in the sa
    ```
 3. At the end, the tool writes `$FACE_DEV/watchlog-<time>.txt` (the terminal text and the relay messages) and the screenshots `$FACE_DEV/watch-<time>-<n>.png`. Read them.
 
-The tool ends each bridge session with the bridge command `exit`. Never kill the bridge process or the tool: a killed CLI made the phone leave the room. If you must stop the tool, send it SIGTERM (it then sends `exit` too).
+The tool ends each bridge session with the bridge command `exit`. Never kill the bridge process or the tool: a killed CLI made the phone leave the room. If you must stop the tool, send it SIGTERM (it then sends `exit` too). If the CLI does not end 20 s after `exit`, the tool closes the terminal of the CLI. The CLI then gets SIGHUP and ends. That is not a clean end: the phone can leave the bridge room.
 
 ## What the output means
 
@@ -85,7 +85,7 @@ The tool ends each bridge session with the bridge command `exit`. Never kill the
 | `[FAIL] connect: 1006: Client already bound` | Another `zeus bridge` session is connected to the phone | Wait for its install to end, then run again |
 | `[ok] installed on the watch through '<phone app>': "Install watchface result: success."` | The relay confirmed the install. The tool wrote `installed.rev` | Look at the screenshot |
 | `[FAIL] install: ...` | No success message in 300 s, or an error | Quote the `[relay]` lines and the log paths to the maintainer |
-| `[note] zeus bridge did not end ... after exit` | The CLI did not end after `exit` | Tell the maintainer. Do not kill it. Read the bridge log |
+| `[note] zeus bridge did not end ... The tool closed its terminal: the CLI got SIGHUP ...` | The CLI did not end after `exit`, for example because it was still busy with an install. The tool closed the terminal of the CLI, and the CLI got SIGHUP. The phone can leave the bridge room | Tell the maintainer. Read the bridge log. Run `--check` before the next install |
 
 ## QR code
 

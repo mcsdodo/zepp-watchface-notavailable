@@ -155,7 +155,8 @@ def check_login(zeus_ok):
 
 
 def check_bridge():
-    """The bridge room, read-only: open the room, read the client list, end with `exit`."""
+    """The bridge room, read-only: open the room, read the client list, end with `exit`
+    (Bridge.close(): if the CLI does not end, it closes the terminal and the CLI gets SIGHUP)."""
     sys.path.insert(0, HERE)
     import bridge
     logs = dev_folder()

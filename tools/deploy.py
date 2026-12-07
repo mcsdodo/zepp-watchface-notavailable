@@ -261,6 +261,7 @@ def main():
     if a.log is not None and a.log <= 0:
         ap.error('--log needs a number of seconds above 0')
     # A stop signal ends the bridge session with `exit` too (the finally block in bridge_run).
+    # If the CLI does not end after `exit`, Bridge.close() closes its terminal (SIGHUP).
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     signal.signal(signal.SIGHUP, lambda *_: sys.exit(129))
     if not os.path.isdir(FACE):

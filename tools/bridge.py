@@ -14,7 +14,9 @@ account. The phone is in one of them, and DNS gives the CLI a random address. op
 each address until the room has a client to install to.
 
 End a session with close(): it sends the bridge command `exit` and waits for the CLI to end.
-Do not kill the CLI: a killed CLI made the phone leave the room.
+Do not kill the CLI: a killed CLI made the phone leave the room. If the CLI does not end after
+`exit`, close() closes the terminal of the CLI. The kernel then sends SIGHUP to the CLI and the
+CLI ends. That is not a clean end: the phone can leave the room.
 """
 import json
 import os
@@ -121,7 +123,9 @@ class Bridge:
 
     def close(self, wait=20):
         """End the session with the bridge command `exit`, and wait up to `wait` s for the CLI
-        to end. Never a kill. Returns the seconds the CLI took to end, or None if it did not end."""
+        to end. If it did not end, close the terminal: the CLI then gets SIGHUP and ends (not a
+        clean end; the phone can leave the room). Returns the seconds the CLI took to end after
+        `exit`, or None if it did not end in `wait` s."""
         if self.closed:
             return None
         self.closed = True
@@ -148,7 +152,20 @@ class Bridge:
             pass
         self.out.close()
         if took is None:
-            say('note', 'zeus bridge did not end %d s after `exit`; see %s' % (wait, self.out.name))
+            # Closing the terminal sent SIGHUP to the CLI. Collect the ended process.
+            hup = False
+            for _ in range(25):
+                try:
+                    hup = os.waitpid(self.pid, os.WNOHANG)[0] != 0
+                except ChildProcessError:
+                    hup = True
+                if hup:
+                    break
+                time.sleep(0.2)
+            say('note', 'zeus bridge did not end %d s after `exit`. The tool closed its terminal: '
+                        'the CLI got SIGHUP and %s. The phone can leave the bridge room: run '
+                        '`python3 -I tools/deploy.py --check` before the next install. See %s'
+                % (wait, 'ended' if hup else 'did not end in 5 s more', self.out.name))
         return took
 
 
