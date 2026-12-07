@@ -19,28 +19,33 @@ The maintainer decides about a change from the documentation page, not from the 
 | Variable | What | If not set |
 |---|---|---|
 | `FACE_DEV` | The folder for logs, previews, the page and `installed.rev` (the commit that is on the watch). | `~/.cache/zepp-watchface` |
-| `FACE_DOC_ARTIFACT` | The slug (UUID) of the design artefact that shows the documentation page. | Make the page in `$FACE_DEV` and do not publish (step 8). |
+| `FACE_DOC_ARTIFACT` | The slug (UUID) of the design artefact that shows the documentation page. | Not set or empty: make the page in `$FACE_DEV` and do not publish (step 9). |
 
-Set them in `.claude/settings.local.json` (gitignored), key `env`. Personal instructions (the install on your watch, a deploy skill) go in `CLAUDE.local.md` (gitignored).
+Set them in `.claude/settings.local.json` (gitignored), key `env`: copy [.claude/settings.local.json.example](../../settings.local.json.example). The personal facts of the maintainer (the watch, the accounts) are in `CLAUDE.local.md` (gitignored), if it exists. Its facts come before the general steps here.
 
 ## Steps
 
 Run all commands from the repository root.
 
-1. Read the REF, the commit that is on the watch:
-   - The first word of `$FACE_DEV/installed.rev`, if the file exists. A deploy script can write it after each install.
+1. Run the setup check. Stop if it prints a `[missing]` line: give the line and its fix to the maintainer.
+   ```sh
+   python3 -I tools/check_setup.py --task build
+   ```
+   For step 7 (a `zeus build` of a copy) the task `zeus` must pass too.
+2. Read the REF, the commit that is on the watch:
+   - The first word of `$FACE_DEV/installed.rev`, if the file exists. [tools/deploy.py](../../../tools/deploy.py) writes it after each bridge install.
    - Else ask the maintainer which build is on the watch.
    - Else use the last release tag.
    - If the word ends in `+dirty`, the watch has uncommitted changes on top of that commit. Tell the maintainer.
    - REF must be the first commit of this repository or a later one. An older commit cannot draw the face.
-2. Change the values in [face/watchface/layout.js](../../../face/watchface/layout.js), not fixed numbers in the tools.
+3. Change the values in [face/watchface/layout.js](../../../face/watchface/layout.js), not fixed numbers in the tools.
    - A tap zone: add, change or remove its entry in `TAP_ZONES` only. `index.js`, the builder, the page and the checks read that list. Give `part` a name of the Names table in [docs/DEVELOPMENT.md](../../../docs/DEVELOPMENT.md).
    - A setting or an option: change [face/watchface/index.js](../../../face/watchface/index.js) (`FIELDS`, `LISTS`, `*_TYPES`). Do not change a type id: the watch stores it. If a part gets or loses a setting, update `SETTINGS`, `SET_TYPES` and `PART_FUNCS` in [tools/doc_page.py](../../../tools/doc_page.py). Read its header comment first.
-3. Rebuild the images:
+4. Rebuild the images:
    ```sh
    python3 -I tools/build_assets.py
    ```
-4. Run the checks:
+5. Run the checks:
    ```sh
    python3 -I tools/layout_check.py
    ```
@@ -49,25 +54,26 @@ Run all commands from the repository root.
    - Compare the gaps in part 4 with the REF lines. Tell the maintainer each gap that got smaller by more than 3 px.
    - The time check covers every hour (00-23) and the widest side texts. The renders show only 10:09.
    - Part 7 checks the tap zones. A `[note]` line names each zone that nobody checked on a watch yet.
-5. Look at the render yourself: `python3 -I tools/render_preview.py face/assets/common.r face "$FACE_DEV/face.png"`. Look at 3x crops of the places that changed.
-6. If `index.js` changed, build a copy to check that it compiles: `zeus build` in a copy of `face/` under `$FACE_DEV`, never in `face/`.
-7. Commit by path. Read `git status` first, and do not use `git commit -a`. Write "Not confirmed by the maintainer yet" in the commit body.
-8. Make the page with the tab:
+6. Look at the render yourself: `python3 -I tools/render_preview.py face/assets/common.r face "$FACE_DEV/face.png"`. Look at 3x crops of the places that changed.
+7. If `index.js` changed, build a copy to check that it compiles: `zeus build` in a copy of `face/` under `$FACE_DEV`, never in `face/`.
+8. Commit by path. Read `git status` first, and do not use `git commit -a`. Write "Not confirmed by the maintainer yet" in the commit body.
+9. Make the page with the tab:
    ```sh
    python3 -I tools/doc_page.py "$FACE_DEV/face-doc.html" --compare REF --note '<b>R7:</b> ...'
    ```
    - `--note` says on the tab what the change is. The rest of the page describes the face as it is: no dates, no "was" values.
    - The tab has a "Functionality" table: each option, default and tap zone that changed. Read it before you go on. It must list exactly the functional changes of the request, and nothing else. A tap zone is invisible on the watch, so the "Tap zones" pictures and this table are the only way the maintainer sees it.
-   - If `FACE_DOC_ARTIFACT` is set: copy the page to the session scratchpad (the publish tool attaches only files from folders that the session can read). Call `get_artifact` with the slug immediately before `publish_files`: another session can publish too. Call `publish_files` with the slug, `base_version` from `get_artifact`, and the file as `index.html`.
-   - If `FACE_DOC_ARTIFACT` is not set: do not call `get_artifact` or `publish_files`, and do not make a new artefact. Tell the maintainer the path of the page.
-9. Give the maintainer the page (the artefact link with `#compare`, or the file path), the gaps that got smaller, and the tightest place. Stop. Do not install.
+   - Do not name the face in prose on the page or in `--note`: write "the watch face".
+   - If `FACE_DOC_ARTIFACT` is set and not empty: copy the page to the session scratchpad (the publish tool attaches only files from folders that the session can read). Call `get_artifact` with the slug immediately before `publish_files`: another session can publish too. Call `publish_files` with the slug, `base_version` from `get_artifact`, and the file as `index.html`.
+   - If `FACE_DOC_ARTIFACT` is not set or empty: do not call `get_artifact` or `publish_files`, and do not make a new artefact. Tell the maintainer the path of the page.
+10. Give the maintainer the page (the artefact link with `#compare`, or the file path), the gaps that got smaller, and the tightest place. Stop. Do not install.
 
 ## When the maintainer answers
 
 | Answer | Do |
 |---|---|
-| A new change ("a bit more", "move X too") | Steps 2-9 again. REF stays the same: the watch did not change |
-| Confirmed ("ok", "keep it", "remove the tab", or an install request) | Make the page without `--compare` (publish it if the variable is set). Then install: if `CLAUDE.local.md` names a deploy skill, use it; else the install steps of [README.md](../../../README.md). If the change added or moved a tap zone, ask the maintainer to try the tap on the watch |
+| A new change ("a bit more", "move X too") | Steps 3-10 again. REF stays the same: the watch did not change |
+| Confirmed ("ok", "keep it", "remove the tab", or an install request) | Make the page without `--compare` (publish it if the variable is set). Then install with the [deploying-watchface](../deploying-watchface/SKILL.md) skill. If the change added or moved a tap zone, ask the maintainer to try the tap on the watch |
 | The maintainer reports that a tap works on the watch ("the alarm tap opens alarms") | Set `checked: true` on that zone in `TAP_ZONES`, commit, make the page without the tab. The zone leaves "Not verified yet" |
 | Rejected | `git revert` the commits of the change. Rebuild, make the page without the tab |
 
