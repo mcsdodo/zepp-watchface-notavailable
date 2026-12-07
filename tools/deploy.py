@@ -99,6 +99,9 @@ def check_demo():
 
 def check_tree(allow_dirty):
     """The build uses the working tree. Another session can have work in progress there."""
+    if shutil.which('git') is None:
+        say('FAIL', 'no `git` on the PATH. The tool needs git and a git checkout of the repository.')
+        return False
     r = subprocess.run(['git', 'status', '--short', '--', 'face', 'tools'], cwd=REPO,
                        capture_output=True, text=True)
     if r.returncode != 0:
@@ -151,6 +154,9 @@ def record_log(b, stamp, secs, n0):
     end, k = time.time() + secs, 0
     while time.time() < end:
         b.read_until(bridge.NEVER, 1)
+        if b.eof:
+            say('note', 'the zeus bridge CLI ended after %d s of the log; see %s' % (secs - (end - time.time()), b.out.name))
+            break
         if os.path.exists(SHOT_NOW):
             os.remove(SHOT_NOW)
             k += 1

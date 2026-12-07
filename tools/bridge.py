@@ -49,6 +49,7 @@ class Bridge:
         self.wslog = os.path.join(logs, 'bridge-ws-%s.log' % stamp)
         self.out = open(os.path.join(logs, 'bridge-%s.log' % stamp), 'wb')
         self.closed = False
+        self.eof = False  # True when the CLI closed the terminal (it ended)
         zeus = zeus_bin(project)
         env = dict(os.environ, WSLOG=self.wslog, RELAY_HOST=host, RELAY_IP=ip,
                    NODE_OPTIONS=(os.environ.get('NODE_OPTIONS', '') + ' --require ' + json.dumps(HOOK)).strip())
@@ -62,17 +63,19 @@ class Bridge:
         self.buf = b''
 
     def read_until(self, pattern, timeout):
-        """Read the terminal until pattern (bytes regex, on text without ANSI codes) or timeout."""
+        """Read the terminal until pattern (bytes regex, on text without ANSI codes) or timeout.
+        Returns None at once if the CLI ended (self.eof)."""
         end = time.time() + timeout
-        while time.time() < end:
+        while time.time() < end and not self.eof:
             r, _, _ = select.select([self.fd], [], [], 0.5)
             if not r:
                 continue
             try:
                 d = os.read(self.fd, 65536)
             except OSError:
-                return None
+                d = b''
             if not d:
+                self.eof = True
                 return None
             self.buf += d
             self.out.write(d)
@@ -136,7 +139,8 @@ class Bridge:
             if pid:
                 took = time.time() - t0
                 break
-            if self.read_until(NEVER, 0.5) is None:
+            self.read_until(NEVER, 0.5)
+            if self.eof:
                 time.sleep(0.2)
         try:
             os.close(self.fd)
@@ -188,7 +192,7 @@ def open_room(project, logs, stamp, wanted=None):
         try:
             started = b.read_until(rb'bridge\$', 60)
             clients, end = None, time.time() + 20
-            while started and clients is None and time.time() < end:
+            while started and clients is None and not b.eof and time.time() < end:
                 b.read_until(NEVER, 0.5)
                 clients = b.clients()
             if n == 1:
@@ -248,6 +252,8 @@ def install_result(b, n0, timeout=300):
             c = str(p.get('content', '')) if isinstance(p, dict) else ''
             if re.match(r'Install [\w ]+ result:', c):
                 return c.strip()
+        if b.eof:
+            return 'the zeus bridge CLI ended before the install result'
     return None
 
 

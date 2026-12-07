@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 FACE = os.path.join(REPO, 'face')
 ZEUS = os.path.join(FACE, 'node_modules', '.bin', 'zeus')
-PY_MIN = (3, 10)
+PY_MIN = (3, 10)  # tested with 3.10; Pillow 9.0.1 has wheels up to 3.10, so the build needs 3.10
 NODE_MIN = 22  # the `engines` field of @zeppos/zeus-cli
 PIP = 'python3 -m pip install -r tools/requirements.txt (in a venv: docs/DEVELOPMENT.md, "Set up for development")'
 # The Pillow that made the committed images (tools/requirements.txt). Another version changes some images.
@@ -60,8 +60,11 @@ def run(cmd, **kw):
 
 def check_python():
     v = sys.version_info[:3]
-    if v[:2] >= PY_MIN:
+    if v[:2] == PY_MIN:
         line('ok', 'Python %d.%d.%d' % v)
+    elif v[:2] > PY_MIN:
+        line('missing', 'Python %d.%d.%d: Pillow %s (tools/requirements.txt) has no wheel for it' % (v + (PILLOW,)),
+             'make the venv with Python 3.10: python3.10 -m venv .venv (docs/DEVELOPMENT.md, "Set up for development")')
     else:
         line('missing', 'Python %d.%d.%d, the tools need %d.%d or later' % (v + PY_MIN),
              'install Python 3.10 (Pillow %s has wheels up to Python 3.10)' % PILLOW)
@@ -142,9 +145,10 @@ def check_login(zeus_ok):
         if rc is not None and 'login status: logged' in out:
             line('ok', 'zeus login')
             return True
-    elif os.path.exists(os.path.expanduser('~/.zepp/.zeus')):
-        line('ok', 'zeus login file ~/.zepp/.zeus (not checked with `zeus status`: no local zeus CLI)')
-        return True
+    else:
+        # The login file (~/.zepp/.zeus) exists also with no login, so only `zeus status` can tell.
+        line('missing', 'zeus login not checked: it needs the local zeus CLI', 'fix the Zeus lines above, then run this again')
+        return False
     line('missing', 'zeus login (a Zepp account; the same account as the Zepp App on the phone)',
          'cd face && npx zeus login  (in a terminal; docs/DEVELOPMENT.md, "Install on a watch")')
     return False
