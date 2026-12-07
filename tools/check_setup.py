@@ -3,7 +3,7 @@
     python3 -I tools/check_setup.py [--task build|zeus|watch|all] [--bridge]
 
 Tasks:
-    build   make the images and run the checks: Python, Pillow, numpy, git, Node.js (doc page)
+    build   make the images and run the checks: Python 3.10, Pillow 9.0.1, numpy, git, Node.js (doc page)
     zeus    the Zeus project in face/: Node.js and npm, `npm ci` done, the local zeus CLI
             (zeus build, zeus dev with the simulator)
     watch   install on a watch: the zeus parts, and the zeus login.
@@ -33,7 +33,9 @@ FACE = os.path.join(REPO, 'face')
 ZEUS = os.path.join(FACE, 'node_modules', '.bin', 'zeus')
 PY_MIN = (3, 10)
 NODE_MIN = 22  # the `engines` field of @zeppos/zeus-cli
-PIP = 'python3 -m pip install Pillow numpy fonttools (in a venv: docs/DEVELOPMENT.md, "Set up for development")'
+PIP = 'python3 -m pip install -r tools/requirements.txt (in a venv: docs/DEVELOPMENT.md, "Set up for development")'
+# The Pillow that made the committed images (tools/requirements.txt). Another version changes some images.
+PILLOW = '9.0.1'
 
 missing = 0
 
@@ -62,7 +64,19 @@ def check_python():
         line('ok', 'Python %d.%d.%d' % v)
     else:
         line('missing', 'Python %d.%d.%d, the tools need %d.%d or later' % (v + PY_MIN),
-             'install a newer Python 3')
+             'install Python 3.10 (Pillow %s has wheels up to Python 3.10)' % PILLOW)
+
+
+def check_pillow():
+    rc, out = run([sys.executable, '-I', '-c', 'import PIL; print(PIL.__version__)'])
+    if rc != 0:
+        line('missing', 'Pillow (Python package, for build_assets.py and all drawing tools)', PIP)
+    elif out.strip() != PILLOW:
+        line('missing', 'Pillow %s: the build draws some images a little differently from the committed '
+                        'ones (Pillow %s made them)' % (out.strip(), PILLOW),
+             PIP + '; Pillow %s needs Python 3.10 or older' % PILLOW)
+    else:
+        line('ok', 'Pillow %s (Python package, for build_assets.py and all drawing tools)' % PILLOW)
 
 
 def check_module(mod, name, needed_by, optional=False):
@@ -132,7 +146,7 @@ def check_login(zeus_ok):
         line('ok', 'zeus login file ~/.zepp/.zeus (not checked with `zeus status`: no local zeus CLI)')
         return True
     line('missing', 'zeus login (a Zepp account; the same account as the Zepp App on the phone)',
-         'cd face && npx zeus login  (in a terminal; docs/DEVELOPMENT.md, "Set up for development")')
+         'cd face && npx zeus login  (in a terminal; docs/DEVELOPMENT.md, "Install on a watch")')
     return False
 
 
@@ -194,7 +208,7 @@ def main():
     if task in ('build', 'all'):
         print('-- build and checks')
         check_python()
-        check_module('PIL', 'Pillow', 'build_assets.py and all drawing tools')
+        check_pillow()
         check_module('numpy', 'numpy', 'layout_check.py')
         check_module('fontTools', 'fontTools', 'make_mdi_subset.py', optional=True)
         check_git()

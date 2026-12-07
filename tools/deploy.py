@@ -75,7 +75,7 @@ def check_login():
         return None
     if 'login status: logged' not in out:
         say('FAIL', 'zeus is not logged in. Run `cd face && npx zeus login` in a terminal '
-                    '(see docs/DEVELOPMENT.md, "Set up for development").')
+                    '(see docs/DEVELOPMENT.md, "Install on a watch").')
         return None
     uid = re.search(r'userID:\s*(\S+)', out)
     say('ok', 'zeus login, userID %s' % (uid.group(1) if uid else '?'))
