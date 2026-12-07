@@ -36,6 +36,8 @@ NODE_MIN = 22  # the `engines` field of @zeppos/zeus-cli
 PIP = 'python3 -m pip install -r tools/requirements.txt (in a venv: docs/DEVELOPMENT.md, "Set up for development")'
 # The Pillow that made the committed images (tools/requirements.txt). Another version changes some images.
 PILLOW = '9.0.1'
+# ANSI color codes. zeus colors "logged" in `zeus status` (chalk), for example with FORCE_COLOR set.
+ANSI = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]')
 
 missing = 0
 
@@ -142,7 +144,7 @@ def check_login(zeus_ok):
     """Only `login status: logged` is read. The output (name and user id) is never printed."""
     if zeus_ok:
         rc, out = run([ZEUS, 'status'], cwd=FACE)
-        if rc is not None and 'login status: logged' in out:
+        if rc is not None and 'login status: logged' in ANSI.sub('', out):
             line('ok', 'zeus login')
             return True
     else:

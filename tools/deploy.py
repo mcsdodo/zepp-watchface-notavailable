@@ -74,6 +74,8 @@ def check_login():
     except (OSError, subprocess.TimeoutExpired) as e:
         say('FAIL', 'zeus status failed: %s' % e)
         return None
+    # zeus colors "logged" and the values (chalk). With FORCE_COLOR set, the text has ANSI codes.
+    out = bridge.ANSI.sub(b'', out.encode()).decode(errors='replace')
     if 'login status: logged' not in out:
         say('FAIL', 'zeus is not logged in. Run `cd face && npx zeus login` in a terminal '
                     '(see docs/DEVELOPMENT.md, "Install on a watch").')
