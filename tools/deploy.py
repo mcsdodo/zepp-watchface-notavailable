@@ -148,20 +148,30 @@ def record_install(dirty):
 def record_log(b, stamp, secs, n0):
     """Keep the session open for secs seconds. The terminal goes to the bridge log all the time.
     A screenshot each time SHOT_NOW exists. At the end, write the terminal text and the relay
-    messages since n0 to DEV/watchlog-<stamp>.txt."""
+    messages since n0 to DEV/watchlog-<stamp>.txt. A stop signal (SIGTERM) during the log
+    writes the file too."""
     if os.path.exists(SHOT_NOW):
         os.remove(SHOT_NOW)
     say('info', 'recording the watch log for %d s. For a screenshot: touch %s' % (secs, SHOT_NOW))
     end, k = time.time() + secs, 0
-    while time.time() < end:
-        b.read_until(bridge.NEVER, 1)
-        if b.eof:
-            say('note', 'the zeus bridge CLI ended after %d s of the log; see %s' % (secs - (end - time.time()), b.out.name))
-            break
-        if os.path.exists(SHOT_NOW):
-            os.remove(SHOT_NOW)
-            k += 1
-            bridge.screenshot(b, os.path.join(DEV, 'watch-%s-%d.png' % (stamp, k)))
+    try:
+        while time.time() < end:
+            b.read_until(bridge.NEVER, 1)
+            if b.eof:
+                say('note', 'the zeus bridge CLI ended after %d s of the log; see %s'
+                    % (secs - (end - time.time()), b.out.name))
+                break
+            if os.path.exists(SHOT_NOW):
+                os.remove(SHOT_NOW)
+                k += 1
+                bridge.screenshot(b, os.path.join(DEV, 'watch-%s-%d.png' % (stamp, k)))
+    finally:
+        write_log(b, stamp, n0, k)
+
+
+def write_log(b, stamp, n0, k):
+    """Write the terminal text and the relay messages since n0 to DEV/watchlog-<stamp>.txt."""
+    b.out.flush()
     with open(b.out.name, 'rb') as fh:
         term = bridge.ANSI.sub(b'', fh.read()).decode(errors='replace')
     out = os.path.join(DEV, 'watchlog-%s.txt' % stamp)

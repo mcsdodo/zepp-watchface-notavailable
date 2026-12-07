@@ -54,15 +54,18 @@ Other modes:
 
 The bridge shows the log of the face only for a face that it installed in the same session. So `--log SECONDS` installs first, then keeps the session open for SECONDS.
 
-1. Start it in the background (the Bash tool with `run_in_background`). A tool timeout ends the tool before the log is saved. The install alone can take up to 300 s.
+1. Do steps 1 to 3 of "Steps" above: the setup check, `--check`, and the `[FAIL]` lines. `--log` installs the committed face first, so it needs the maintainer's yes for an install. If the request was only for the log, ask for that yes first.
+2. Start it in the background (the Bash tool with `run_in_background`). A tool timeout ends the tool before the log is saved. The install alone can take up to 300 s.
    ```sh
    python3 -I tools/deploy.py --log 180
    ```
-2. While it runs, ask the maintainer to use the face on the watch. For a screenshot at a given moment, create the trigger file. The tool takes the screenshot and deletes the file:
+3. While it runs, ask the maintainer to use the face on the watch. For a screenshot at a given moment, create the trigger file. The tool takes the screenshot and deletes the file:
    ```sh
    touch "${FACE_DEV:-$HOME/.cache/zepp-watchface}/shot-now"
    ```
-3. At the end, the tool writes `$FACE_DEV/watchlog-<time>.txt` (the terminal text and the relay messages) and the screenshots `$FACE_DEV/watch-<time>-<n>.png`. Read them.
+4. At the end, the tool writes `$FACE_DEV/watchlog-<time>.txt` (the terminal text and the relay messages) and the screenshots `$FACE_DEV/watch-<time>-<n>.png`. Read them.
+   - A SIGTERM during the log also writes the watchlog file (the log until the stop).
+   - A SIGTERM before the install result writes no watchlog file. Then read `$FACE_DEV/bridge-<time>.log` (the terminal) and `$FACE_DEV/bridge-ws-<time>.log` (the relay messages).
 
 The tool ends each bridge session with the bridge command `exit`. Never kill the bridge process or the tool: a killed CLI made the phone leave the room. If you must stop the tool, send it SIGTERM (it then sends `exit` too). If the CLI does not end 20 s after `exit`, the tool closes the terminal of the CLI. The CLI then gets SIGHUP and ends. That is not a clean end: the phone can leave the bridge room.
 
