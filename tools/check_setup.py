@@ -6,7 +6,7 @@ Tasks:
     build   make the images and run the checks: Python 3.10, Pillow 9.0.1, numpy, git, Node.js (doc page)
     zeus    the Zeus project in face/: Node.js and npm, `npm ci` done, the local zeus CLI
             (zeus build, zeus dev with the simulator)
-    watch   install on a watch: the zeus parts, and the zeus login.
+    watch   install on a watch: the zeus parts, Linux or macOS (pseudo-terminals), and the zeus login.
             With --bridge also the bridge room (read-only: no connect, no install)
     all     all of the above (the default)
 
@@ -156,6 +156,22 @@ def check_login(zeus_ok):
     return False
 
 
+def check_platform():
+    """tools/bridge.py runs `zeus bridge` in a pseudo-terminal (the pty module): Linux or macOS."""
+    try:
+        import pty  # noqa: F401
+        ok = os.name == 'posix'
+    except ImportError:
+        ok = False
+    if ok:
+        line('ok', 'pseudo-terminals (%s), for tools/deploy.py and the bridge' % sys.platform)
+    else:
+        line('missing', 'tools/deploy.py needs Linux or macOS: the bridge runs the zeus CLI in a '
+                        'pseudo-terminal, and %s has none' % sys.platform,
+             'use Linux, macOS or WSL; or install with `npx zeus preview` (README.md, "Install")')
+    return ok
+
+
 def check_bridge():
     """The bridge room, read-only: open the room, read the client list, end with `exit`
     (Bridge.close(): if the CLI does not end, it closes the terminal and the CLI gets SIGHUP)."""
@@ -256,9 +272,13 @@ def main():
         print('-- install on a watch')
         if task == 'watch':
             check_git()
+        platform_ok = check_platform()
         logged = check_login(zeus_ok)
         if a.bridge:
-            if face_dev_error():
+            if not platform_ok:
+                line('missing', 'bridge room not checked: this system has no pseudo-terminals',
+                     'see the line above')
+            elif face_dev_error():
                 line('missing', 'bridge room not checked: FACE_DEV is not good (see "settings" below)',
                      'fix FACE_DEV first')
             elif zeus_ok and logged:

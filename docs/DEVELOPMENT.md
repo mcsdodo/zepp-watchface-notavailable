@@ -29,7 +29,7 @@ python3 -I tools/check_setup.py
 |---|---|---|
 | Make the images, run the checks, make the documentation page | Python 3.10, Pillow 9.0.1, numpy, git, Node.js. fontTools only for [make_mdi_subset.py](../tools/make_mdi_subset.py). | `--task build` |
 | Build with Zeus, run the simulator (`zeus build`, `zeus dev`) | Node.js 22 or later with npm (the `engines` field of the Zeus CLI), `npm ci` in `face/`. For `zeus dev` also the Zepp OS Simulator (see "Simulator"). | `--task zeus` |
-| Install on a watch | The Zeus parts, a `zeus login` with the same Zepp account as the Zepp App on the phone, the Zepp App with Developer Mode on. With the bridge: Bridge on in Developer Mode. | `--task watch`, with `--bridge` also the bridge room |
+| Install on a watch | Linux or macOS for [deploy.py](../tools/deploy.py): the bridge needs a pseudo-terminal (on Windows, use WSL or the QR code of `npx zeus preview`). The Zeus parts, a `zeus login` with the same Zepp account as the Zepp App on the phone, the Zepp App with Developer Mode on. With the bridge: Bridge on in Developer Mode. | `--task watch`, with `--bridge` also the bridge room |
 | Publish the documentation page (optional) | `FACE_DOC_ARTIFACT` (see "Settings"). Without it, the review skill makes the page in `$FACE_DEV` only. | shown in each task |
 
 ### The setup check
