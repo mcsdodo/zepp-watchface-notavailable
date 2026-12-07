@@ -51,7 +51,7 @@ The tools and the skills read two environment variables. Both are optional.
 
 | Variable | What | If not set |
 |---|---|---|
-| `FACE_DEV` | The folder for logs, previews, the documentation page, watch screenshots and `installed.rev` (the commit that is on the watch). Use an absolute path: some tools do not expand `~`. | `~/.cache/zepp-watchface` |
+| `FACE_DEV` | The folder for logs, previews, the documentation page, watch screenshots and `installed.rev` (the commit that is on the watch). Use an absolute path: the skills use the value in shell commands as it is, with no `~` expansion. The setup check prints `[missing]` for a path that is not absolute, and for the placeholder of the example file. | Not set or empty: `~/.cache/zepp-watchface` |
 | `FACE_DOC_ARTIFACT` | The slug (UUID) of the design artefact that shows the documentation page. Only for a maintainer who publishes the page. | Empty or not set: the review skill makes the page in `$FACE_DEV` and does not publish it. |
 
 - In a shell, `export` them.

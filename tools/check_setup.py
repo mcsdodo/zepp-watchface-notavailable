@@ -185,7 +185,32 @@ def dev_folder():
     return os.path.expanduser(os.environ.get('FACE_DEV') or '~/.cache/zepp-watchface')
 
 
+# The placeholder of FACE_DEV in .claude/settings.local.json.example.
+PLACEHOLDER = '/ABSOLUTE/PATH/TO/'
+
+
+def face_dev_error():
+    """What is wrong with the value of FACE_DEV, or None. Not set or empty is good (the default)."""
+    raw = os.environ.get('FACE_DEV')
+    if raw and raw.startswith(PLACEHOLDER):
+        return 'FACE_DEV is the placeholder of .claude/settings.local.json.example (%s)' % raw
+    if raw and not os.path.isabs(raw):
+        return ('FACE_DEV %s is not an absolute path: the skills and some commands use it as it is, '
+                'with no ~ expansion' % raw)
+    return None
+
+
 def check_settings():
+    err = face_dev_error()
+    if err:
+        line('missing', err, 'set FACE_DEV to an absolute path, for example $HOME/.cache/zepp-watchface '
+                             '(docs/DEVELOPMENT.md, "Settings")')
+    else:
+        check_dev_folder()
+    check_artifact()
+
+
+def check_dev_folder():
     dev = dev_folder()
     src = 'FACE_DEV' if os.environ.get('FACE_DEV') else 'default, FACE_DEV not set'
     probe = dev
@@ -195,7 +220,10 @@ def check_settings():
         line('ok', 'dev folder %s (%s)%s' % (dev, src, '' if os.path.isdir(dev) else ', the tools make it'))
     else:
         line('missing', 'dev folder %s (%s) is not writable' % (dev, src),
-             'set FACE_DEV to a writable folder (docs/DEVELOPMENT.md, "Set up for development")')
+             'set FACE_DEV to a writable folder (docs/DEVELOPMENT.md, "Settings")')
+
+
+def check_artifact():
     if os.environ.get('FACE_DOC_ARTIFACT'):
         line('ok', 'FACE_DOC_ARTIFACT is set: the review skill publishes the documentation page')
     else:
@@ -230,7 +258,10 @@ def main():
             check_git()
         logged = check_login(zeus_ok)
         if a.bridge:
-            if zeus_ok and logged:
+            if face_dev_error():
+                line('missing', 'bridge room not checked: FACE_DEV is not good (see "settings" below)',
+                     'fix FACE_DEV first')
+            elif zeus_ok and logged:
                 check_bridge()
             else:
                 line('missing', 'bridge room not checked: the zeus CLI or the login is missing',

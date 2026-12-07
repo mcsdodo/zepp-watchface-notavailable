@@ -40,7 +40,8 @@ import render_preview as RP  # noqa: E402
 REPO = os.path.dirname(HERE)
 FACE = os.path.join(REPO, 'face')
 ASSETS = os.path.join(FACE, 'assets', 'common.r')
-INSTALLED = os.path.join(os.environ.get('FACE_DEV', os.path.expanduser('~/.cache/zepp-watchface')), 'installed.rev')
+# The same rule as tools/deploy.py: not set or empty means the default, and ~ is expanded.
+INSTALLED = os.path.join(os.path.expanduser(os.environ.get('FACE_DEV') or '~/.cache/zepp-watchface'), 'installed.rev')
 L = RP.read_layout(os.path.join(FACE, 'watchface', 'layout.js'))
 C, O = L['CENTER'], L['OFFSET']
 WIDE: Any = dict(values=dict(battery=100, paiWeek=999))

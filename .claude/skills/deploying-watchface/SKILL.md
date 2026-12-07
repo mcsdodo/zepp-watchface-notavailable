@@ -77,6 +77,7 @@ The tool ends each bridge session with the bridge command `exit`. Never kill the
 | `[FAIL] zeus is not logged in` | No CLI login | The maintainer logs in once, in a terminal: `cd face && npx zeus login`. See "Facts" for the login with no browser |
 | `[FAIL] DEMO = true` | The watch would show sample values | Tell the maintainer. Set `DEMO = false` in [face/watchface/layout.js](../../../face/watchface/layout.js) only if they agree |
 | `[FAIL] uncommitted changes in face/ or tools/` | The build uses the working tree. Another session can have work in progress there | Do not install. Ask the maintainer: commit, or `--allow-dirty` to install the changes on purpose |
+| `[FAIL] FACE_DEV ... is the placeholder of the example file or not an absolute path` | `FACE_DEV` has the placeholder of `.claude/settings.local.json.example`, or a path that is not absolute | Ask the maintainer to set `FACE_DEV` to an absolute path in `.claude/settings.local.json`, for example `$HOME/.cache/zepp-watchface` written out in full |
 | `[FAIL] git status failed` | The folder is not a git checkout | Clone the repository with git |
 | `[note] the bridge room is not checked` | A check above failed, so the tool did not open the bridge room | Fix the `[FAIL]` lines first, then run `--check` again |
 | `[note] simulator port 127.0.0.1:7650: closed` | Only `zeus dev` needs it | Nothing for a watch install |

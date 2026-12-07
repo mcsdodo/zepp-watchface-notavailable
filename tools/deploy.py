@@ -279,6 +279,11 @@ def main():
     if not os.path.isdir(FACE):
         say('FAIL', 'no face folder %s' % FACE)
         sys.exit(1)
+    raw = os.environ.get('FACE_DEV')
+    if raw and (raw.startswith('/ABSOLUTE/PATH/TO/') or not os.path.isabs(raw)):
+        say('FAIL', 'FACE_DEV %s is the placeholder of the example file or not an absolute path. Set it to an '
+                    'absolute path, then run tools/check_setup.py --task watch.' % raw)
+        sys.exit(1)
     os.makedirs(DEV, exist_ok=True)
     stamp = time.strftime('%Y%m%d-%H%M%S')
 
