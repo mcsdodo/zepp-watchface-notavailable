@@ -1,0 +1,6 @@
+{
+  "env": {
+    "FACE_DEV": "/ABSOLUTE/PATH/TO/.cache/zepp-watchface",
+    "FACE_DOC_ARTIFACT": ""
+  }
+}

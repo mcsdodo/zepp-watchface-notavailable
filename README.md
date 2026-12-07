@@ -57,18 +57,18 @@ The tap zones work on the normal screen only, not on the always-on display and n
 
 ## Install
 
-You need a Zepp developer account, the Zepp App on your phone with Developer Mode on, Node.js, and the Zeus CLI (in `face/package.json`).
+You need a Zepp developer account, the Zepp App on your phone with Developer Mode on, Node.js 22 or later, and the Zeus CLI (in `face/package.json`).
 
 ```sh
 cd face
-npm install
+npm ci
 npx zeus login
 npx zeus preview -t "Amazfit T-Rex 3 Pro (48mm)"
 ```
 
 Scan the QR code in the Zepp App: Profile, your watch, Developer Mode. The `-t` value is the device name. Without `-t`, the CLI asks for the device.
 
-You can also install with the Developer Bridge (`npx zeus bridge`, then `connect` and `install`). See the [Zepp OS docs](https://docs.zepp.com/docs/guides/faq/developer-bridge-mode/).
+You can also install with the Developer Bridge (`npx zeus bridge`, then `connect` and `install`). See the [Zepp OS docs](https://docs.zepp.com/docs/guides/faq/developer-bridge-mode/). [tools/deploy.py](./tools/deploy.py) does this with checks first: [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md#install-on-a-watch), "Install on a watch".
 
 ## Build
 
@@ -79,7 +79,7 @@ python3 -I tools/build_assets.py
 cd face && npx zeus build
 ```
 
-`build_assets.py` needs Python 3 with Pillow. The checks need numpy (`tools/layout_check.py`), and the documentation page needs Node.js (`tools/doc_page.py`). [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) has the names of the parts, the tools, the simulator setup and the known pitfalls.
+`build_assets.py` needs Python 3 with Pillow. The checks need numpy (`tools/layout_check.py`), and the documentation page needs Node.js (`tools/doc_page.py`). [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) has the setup steps from a fresh clone, the setup check (`tools/check_setup.py`), the names of the parts, the tools, the simulator setup and the known pitfalls.
 
 ## Credits and licence
 
