@@ -82,7 +82,13 @@ How the bridge works: the zeus CLI, the Zepp App and the simulator each connect 
 The zeus login:
 
 - `cd face && npx zeus login` opens a browser. On a computer with no browser, use `npx zeus login --no-browser`: it prints a login URL. After the login, the browser goes to a `http://localhost:<port>/login/callback?...` URL. If that page does not open, copy the full URL and paste it in the terminal.
-- The login page takes an email and a password only. If your Zepp account uses Google or Apple sign-in, first bind an email and set a password for the account (the Chinese Zepp FAQ, "third-party login", in [zepp-health/zeppos-docs](https://github.com/zepp-health/zeppos-docs)).
+- The login page takes an email and a password only. If your Zepp account uses Google or Apple sign-in, first bind an email and set a password for the account:
+  1. On a computer, open <https://user.huami.com/privacy2/#/bindEmail> in a browser.
+  2. Log in with Google or Apple.
+  3. Bind an email address to the account.
+  4. Set a password.
+
+  Then use that email and password in `zeus login` and in the simulator. The source is the Zepp OS FAQ "third-party login": the [Chinese page](https://github.com/zepp-health/zeppos-docs/blob/main/i18n/zh-cn/docusaurus-plugin-content-docs/current/guides/faq/third-party-login.md) has these steps. The [English page](https://github.com/zepp-health/zeppos-docs/blob/main/docs/guides/faq/third-party-login.md) gives a different way: bind the email in the Zepp App, log out of the app, then set a password with "Forgot password" on the login page.
 
 ## Folders
 
