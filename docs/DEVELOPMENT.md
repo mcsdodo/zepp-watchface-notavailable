@@ -64,11 +64,12 @@ The tools and the skills read two environment variables. Both are optional.
 
 ```sh
 python3 -I tools/check_setup.py --task watch
-python3 -I tools/deploy.py --check   # the checks and the bridge room, no install
+python3 -I tools/deploy.py --check   # the checks, then the bridge room; no install
 python3 -I tools/deploy.py           # install
 ```
 
 - The checks: the zeus login, `DEMO = false` in [layout.js](../face/watchface/layout.js), and no uncommitted changes in `face/` or `tools/` (the build uses the working tree; `--allow-dirty` installs them on purpose).
+- The tool opens the bridge room only when the checks pass. So until you log in with `zeus login`, `--check` ends with exit code 1 at the `[FAIL] zeus is not logged in` line, and it does not check the bridge room. With `--check`, uncommitted changes are only a `[note]` line.
 - The install counts only when the terminal or the bridge relay says `Install watchface result: success.`. Then the tool writes `$FACE_DEV/installed.rev` and takes a watch screenshot. A QR code install does not write `installed.rev`: nothing tells the tool that you scanned the code.
 - Options: `--client NAME` (more than one phone in the room), `--qr` (QR code only), `--no-qr`, `--screenshot` (a screenshot only, no install), `--device NAME` (default `Amazfit T-Rex 3 Pro (48mm)`), `--log SECONDS` (below).
 - `--log SECONDS`: install, then keep the bridge session open for SECONDS. The tool records the watch log of the face to `$FACE_DEV/watchlog-<time>.txt`. To take a screenshot during the log, create the file `$FACE_DEV/shot-now` (`touch "$FACE_DEV/shot-now"`). At the end the tool ends the session with the bridge command `exit`.

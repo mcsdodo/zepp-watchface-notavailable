@@ -72,7 +72,7 @@ You can also install with the Developer Bridge (`npx zeus bridge`, then `connect
 
 ## Build
 
-The images in `face/assets/common.r/` are committed, so `face/` installs as it is. To make them again after a change:
+The images in `face/assets/common.r/` are committed, so `face/` installs as it is. To make them again after a change, first do the setup steps in [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) ("Steps from a fresh clone"). Then, with the venv active (`. .venv/bin/activate`), run:
 
 ```sh
 python3 -I tools/build_assets.py
