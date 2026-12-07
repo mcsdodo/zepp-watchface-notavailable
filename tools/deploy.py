@@ -270,6 +270,8 @@ def main():
     stamp = time.strftime('%Y%m%d-%H%M%S')
 
     if not check_zeus():
+        if a.check:
+            say('note', 'the bridge room is not checked: fix the [FAIL] lines above, then run --check again')
         sys.exit(1)
     ok = check_login() is not None
     if a.screenshot:

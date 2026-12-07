@@ -233,7 +233,8 @@ def main():
                 line('missing', 'bridge room not checked: the zeus CLI or the login is missing',
                      'fix the lines above first')
         else:
-            line('optional', 'bridge room not checked (add --bridge, or run python3 -I tools/deploy.py --check)')
+            line('optional', 'bridge room not checked (add --bridge, or run python3 -I tools/deploy.py --check%s)'
+                 % ('' if zeus_ok and logged else ', after the fixes above'))
     print('-- settings')
     check_settings()
 
