@@ -219,8 +219,8 @@ def face_dev_error():
 def check_settings():
     err = face_dev_error()
     if err:
-        line('missing', err, 'set FACE_DEV to an absolute path, for example $HOME/.cache/zepp-watchface '
-                             '(docs/DEVELOPMENT.md, "Settings")')
+        line('missing', err, 'set FACE_DEV to an absolute path, written out in full: .claude/settings.local.json '
+                             'does not expand $HOME or ~ (docs/DEVELOPMENT.md, "Settings")')
     else:
         check_dev_folder()
     check_artifact()
