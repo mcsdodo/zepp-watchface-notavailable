@@ -16,8 +16,9 @@ Run it from the repository root (Linux or macOS: the bridge needs a pseudo-termi
 face/ of this repository. First run tools/check_setup.py --task watch.
 
 The checks: the local zeus CLI and its login, DEMO = false in face/watchface/layout.js, and no
-uncommitted changes in face/ or tools/ (the build uses the working tree). The install counts
-only when the terminal or the relay says "Install watchface result: success.".
+uncommitted changes in face/ or tools/ (the build uses the working tree). The bridge room is
+checked only when these checks pass (with --check too). The install counts only when the
+terminal or the relay says "Install watchface result: success.".
 
 If the bridge install fails, the tool prints a QR code (also with --log: then there is no log).
 Exit codes: 0 installed, QR code printed, --check passed or screenshot taken;
@@ -277,6 +278,8 @@ def main():
     ok = check_tree(a.allow_dirty or a.check) and ok
     check_tunnel()
     if not ok:
+        if a.check:
+            say('note', 'the bridge room is not checked: fix the [FAIL] lines above, then run --check again')
         sys.exit(1)
     if a.qr:
         sys.exit(0 if qr(stamp, a.device) else 1)
