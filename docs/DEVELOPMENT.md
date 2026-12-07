@@ -20,14 +20,14 @@ python3 -I tools/check_setup.py
 
 - The tools run with `python3 -I`, which ignores the user site-packages (`pip install --user`). So install the Python packages in a venv (`.venv/` is gitignored) or system-wide. In a new terminal, activate the venv again: `. .venv/bin/activate`.
 - [tools/requirements.txt](../tools/requirements.txt) pins Pillow 9.0.1: that version made the committed images. Other Pillow versions draw some glyphs a little differently, and the build then changes 6 to 14 images. Pillow 9.0.1 has wheels for Python 3.7 to 3.10, so make the venv with Python 3.10. If `python3` is a newer version, use `python3.10 -m venv .venv` (for example from pyenv or uv).
-- `npm ci` installs the Zeus CLI of `face/package-lock.json` into `face/node_modules/`. It does not change the lock file. Do not use `npm install`: it can change the lock file, and then the deploy tool sees uncommitted changes.
-- For an install on a watch, also log in once, in a terminal: `cd face && npx zeus login`. See "Install on a watch" below.
+- `npm ci` installs the Zeus CLI of [face/package-lock.json](../face/package-lock.json) into `face/node_modules/`. It does not change the lock file. Do not use `npm install`: it can change the lock file, and then the deploy tool sees uncommitted changes.
+- For an install on a watch, also log in once, in a terminal: `cd face && npx zeus login`. See "Install on a watch" below. Until you log in, the setup check of all tasks ends with exit code 1 and a `[missing] zeus login` line. `--task build` and `--task zeus` do not need the login.
 
 ### What each task needs
 
 | Task | Needs | Setup check |
 |---|---|---|
-| Make the images, run the checks, make the documentation page | Python 3.10, Pillow 9.0.1, numpy, git, Node.js. fontTools only for `make_mdi_subset.py`. | `--task build` |
+| Make the images, run the checks, make the documentation page | Python 3.10, Pillow 9.0.1, numpy, git, Node.js. fontTools only for [make_mdi_subset.py](../tools/make_mdi_subset.py). | `--task build` |
 | Build with Zeus, run the simulator (`zeus build`, `zeus dev`) | Node.js 22 or later with npm (the `engines` field of the Zeus CLI), `npm ci` in `face/`. For `zeus dev` also the Zepp OS Simulator (see "Simulator"). | `--task zeus` |
 | Install on a watch | The Zeus parts, a `zeus login` with the same Zepp account as the Zepp App on the phone, the Zepp App with Developer Mode on. With the bridge: Bridge on in Developer Mode. | `--task watch`, with `--bridge` also the bridge room |
 | Publish the documentation page (optional) | `FACE_DOC_ARTIFACT` (see "Settings"). Without it, the review skill makes the page in `$FACE_DEV` only. | shown in each task |
@@ -56,7 +56,7 @@ The tools and the skills read two environment variables. Both are optional.
 
 - In a shell, `export` them.
 - For Claude Code, copy [.claude/settings.local.json.example](../.claude/settings.local.json.example) to `.claude/settings.local.json` (gitignored) and fill in the values. Claude Code sets the `env` values for its commands. JSON has no comments, so the meaning of each key is in the table above.
-- Personal instructions (for example your watch, your accounts, your simulator computer) go in `CLAUDE.local.md` at the repository root (gitignored). Claude Code reads it together with `CLAUDE.md`.
+- Personal instructions (for example your watch, your accounts, your simulator computer) go in `CLAUDE.local.md` at the repository root (gitignored). Claude Code reads it together with [CLAUDE.md](../CLAUDE.md).
 
 ## Install on a watch
 
@@ -68,7 +68,7 @@ python3 -I tools/deploy.py --check   # the checks and the bridge room, no instal
 python3 -I tools/deploy.py           # install
 ```
 
-- The checks: the zeus login, `DEMO = false` in `layout.js`, and no uncommitted changes in `face/` or `tools/` (the build uses the working tree; `--allow-dirty` installs them on purpose).
+- The checks: the zeus login, `DEMO = false` in [layout.js](../face/watchface/layout.js), and no uncommitted changes in `face/` or `tools/` (the build uses the working tree; `--allow-dirty` installs them on purpose).
 - The install counts only when the terminal or the bridge relay says `Install watchface result: success.`. Then the tool writes `$FACE_DEV/installed.rev` and takes a watch screenshot. A QR code install does not write `installed.rev`: nothing tells the tool that you scanned the code.
 - Options: `--client NAME` (more than one phone in the room), `--qr` (QR code only), `--no-qr`, `--screenshot` (a screenshot only, no install), `--device NAME` (default `Amazfit T-Rex 3 Pro (48mm)`), `--log SECONDS` (below).
 - `--log SECONDS`: install, then keep the bridge session open for SECONDS. The tool records the watch log of the face to `$FACE_DEV/watchlog-<time>.txt`. To take a screenshot during the log, create the file `$FACE_DEV/shot-now` (`touch "$FACE_DEV/shot-now"`). At the end the tool ends the session with the bridge command `exit`.
