@@ -6,7 +6,7 @@ This file is for people who change the face. [README.md](../README.md) has what 
 
 ### Steps from a fresh clone
 
-Linux or macOS, with Python 3.10 (see below). Run these commands from an empty folder:
+Linux or macOS, with Python 3.10 or later. Run these commands from an empty folder:
 
 ```sh
 git clone https://github.com/mcsdodo/zepp-watchface-notavailable.git
@@ -19,7 +19,7 @@ python3 -I tools/check_setup.py
 ```
 
 - The tools run with `python3 -I`, which ignores the user site-packages (`pip install --user`). So install the Python packages in a venv (`.venv/` is gitignored) or system-wide. In a new terminal, activate the venv again: `. .venv/bin/activate`.
-- [tools/requirements.txt](../tools/requirements.txt) pins Pillow 9.0.1: that version made the committed images. Other Pillow versions draw some glyphs a little differently, and the build then changes 6 to 14 images. Pillow 9.0.1 has wheels for Python 3.7 to 3.10, so make the venv with Python 3.10. If `python3` is a newer version, use `python3.10 -m venv .venv` (for example from pyenv or uv).
+- [tools/requirements.txt](../tools/requirements.txt) pins Pillow 12.3.0: that version made the committed images. Other Pillow versions draw some glyphs a little differently, and the build then changes some images. Pillow 12.3.0 has wheels for Python 3.10 to 3.14 on Linux, macOS and Windows.
 - `npm ci` installs the Zeus CLI of [face/package-lock.json](../face/package-lock.json) into `face/node_modules/`. It does not change the lock file. Do not use `npm install`: it can change the lock file, and then the deploy tool sees uncommitted changes.
 - For an install on a watch, also log in once, in a terminal: `cd face && npx zeus login`. See "Install on a watch" below. Until you log in, the setup check of all tasks ends with exit code 1 and a `[missing] zeus login` line. `--task build` and `--task zeus` do not need the login.
 
@@ -27,7 +27,7 @@ python3 -I tools/check_setup.py
 
 | Task | Needs | Setup check |
 |---|---|---|
-| Make the images, run the checks, make the documentation page | Python 3.10, Pillow 9.0.1, numpy, git, Node.js. fontTools only for [make_mdi_subset.py](../tools/make_mdi_subset.py). | `--task build` |
+| Make the images, run the checks, make the documentation page | Python 3.10 or later, Pillow 12.3.0, numpy, git, Node.js. fontTools only for [make_mdi_subset.py](../tools/make_mdi_subset.py). | `--task build` |
 | Build with Zeus, run the simulator (`zeus build`, `zeus dev`) | Node.js 22 or later with npm (the `engines` field of the Zeus CLI), `npm ci` in `face/`. For `zeus dev` also the Zepp OS Simulator (see "Simulator"). | `--task zeus` |
 | Install on a watch | Linux or macOS for [deploy.py](../tools/deploy.py): the bridge needs a pseudo-terminal (on Windows, use WSL or the QR code of `npx zeus preview`). The Zeus parts, a `zeus login` with the same Zepp account as the Zepp App on the phone, the Zepp App with Developer Mode on. With the bridge: Bridge on in Developer Mode. | `--task watch`, with `--bridge` also the bridge room |
 | Publish the documentation page (optional) | `FACE_DOC_ARTIFACT` (see "Settings"). Without it, the review skill makes the page in `$FACE_DEV` only. | shown in each task |
@@ -149,7 +149,7 @@ To install the Python packages: see "Set up for development".
 
 - After a change to `layout.js`, run `build_assets.py` once: the cover image is a render of the face.
 - After a change to the images or icons, run `build_assets.py` and commit `face/assets/` with the change.
-- The build is reproducible: a build of a clean checkout gives the same `face/assets/` as the commit. Check it with `git status --porcelain face` after the build. This needs Pillow 9.0.1 ([tools/requirements.txt](../tools/requirements.txt)): `check_setup.py --task build` checks the version.
+- The build is reproducible: a build of a clean checkout gives the same `face/assets/` as the commit. Check it with `git status --porcelain face` after the build. This needs Pillow 12.3.0 ([tools/requirements.txt](../tools/requirements.txt)): `check_setup.py --task build` checks the version.
 - `layout_check.py` compares the gaps with the build of commit REF. Without `--ref`, it reads the first word of `$FACE_DEV/installed.rev` (default folder `~/.cache/zepp-watchface`). If there is no REF, or REF is not a commit of this repository, it skips the compare and does the other checks.
 - `doc_page.py --compare REF` adds a "Before / after" tab against commit REF. It draws "before" with the tools of that commit. REF must be the first commit of this repository or a later one.
 - `doc_page.py` reads the option lists from `index.js` with `node`.

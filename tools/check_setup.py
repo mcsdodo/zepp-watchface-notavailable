@@ -3,7 +3,7 @@
     python3 -I tools/check_setup.py [--task build|zeus|watch|all] [--bridge]
 
 Tasks:
-    build   make the images and run the checks: Python 3.10, Pillow 9.0.1, numpy, git, Node.js (doc page)
+    build   make the images and run the checks: Python 3.10 or later, Pillow 12.3.0, numpy, git, Node.js (doc page)
     zeus    the Zeus project in face/: Node.js and npm, `npm ci` done, the local zeus CLI
             (zeus build, zeus dev with the simulator)
     watch   install on a watch: the zeus parts, Linux or macOS (pseudo-terminals), and the zeus login.
@@ -31,11 +31,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 FACE = os.path.join(REPO, 'face')
 ZEUS = os.path.join(FACE, 'node_modules', '.bin', 'zeus')
-PY_MIN = (3, 10)  # tested with 3.10; Pillow 9.0.1 has wheels up to 3.10, so the build needs 3.10
+PY_MIN = (3, 10)  # Pillow 12.3.0 has wheels for Python 3.10 to 3.14
 NODE_MIN = 22  # the `engines` field of @zeppos/zeus-cli
 PIP = 'python3 -m pip install -r tools/requirements.txt (in a venv: docs/DEVELOPMENT.md, "Set up for development")'
 # The Pillow that made the committed images (tools/requirements.txt). Another version changes some images.
-PILLOW = '9.0.1'
+PILLOW = '12.3.0'
 # ANSI color codes. zeus colors "logged" in `zeus status` (chalk), for example with FORCE_COLOR set.
 ANSI = re.compile(r'\x1b\[[0-9;?]*[A-Za-z]')
 
@@ -62,14 +62,11 @@ def run(cmd, **kw):
 
 def check_python():
     v = sys.version_info[:3]
-    if v[:2] == PY_MIN:
+    if v[:2] >= PY_MIN:
         line('ok', 'Python %d.%d.%d' % v)
-    elif v[:2] > PY_MIN:
-        line('missing', 'Python %d.%d.%d: Pillow %s (tools/requirements.txt) has no wheel for it' % (v + (PILLOW,)),
-             'make the venv with Python 3.10: python3.10 -m venv .venv (docs/DEVELOPMENT.md, "Set up for development")')
     else:
         line('missing', 'Python %d.%d.%d, the tools need %d.%d or later' % (v + PY_MIN),
-             'install Python 3.10 (Pillow %s has wheels up to Python 3.10)' % PILLOW)
+             'install Python 3.10 or later (Pillow %s has wheels for 3.10 to 3.14)' % PILLOW)
 
 
 def check_pillow():
@@ -79,7 +76,7 @@ def check_pillow():
     elif out.strip() != PILLOW:
         line('missing', 'Pillow %s: the build draws some images a little differently from the committed '
                         'ones (Pillow %s made them)' % (out.strip(), PILLOW),
-             PIP + '; Pillow %s needs Python 3.10 or older' % PILLOW)
+             PIP)
     else:
         line('ok', 'Pillow %s (Python package, for build_assets.py and all drawing tools)' % PILLOW)
 

@@ -79,7 +79,7 @@ python3 -I tools/build_assets.py
 cd face && npx zeus build
 ```
 
-`build_assets.py` needs Python 3.10 with Pillow 9.0.1 ([tools/requirements.txt](./tools/requirements.txt)): another Pillow version changes some images. The checks need numpy (`tools/layout_check.py`), and the documentation page needs Node.js (`tools/doc_page.py`). [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) has the setup steps from a fresh clone, the setup check (`tools/check_setup.py`), the names of the parts, the tools, the simulator setup and the known pitfalls.
+`build_assets.py` needs Python 3.10 or later with Pillow 12.3.0 ([tools/requirements.txt](./tools/requirements.txt)): another Pillow version changes some images. The checks need numpy (`tools/layout_check.py`), and the documentation page needs Node.js (`tools/doc_page.py`). [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) has the setup steps from a fresh clone, the setup check (`tools/check_setup.py`), the names of the parts, the tools, the simulator setup and the known pitfalls.
 
 ## Credits and licence
 
